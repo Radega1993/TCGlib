@@ -37,6 +37,23 @@ export async function getAuthStatus() {
   return { google: Boolean(body.data?.google), online: true };
 }
 
+export async function getOwnedCounts(ids: number[]) {
+  const unique = [...new Set(ids.filter((id) => Number.isInteger(id) && id > 0))].slice(0, 60);
+  if (unique.length === 0) return {};
+  const token = await readSessionToken();
+  if (!token) return null;
+  const response = await fetch(
+    `${serverApiUrl()}/api/me/library/owned?ids=${unique.join(",")}`,
+    {
+      headers: { authorization: `Bearer ${token}` },
+      cache: "no-store",
+    },
+  ).catch(() => null);
+  if (!response?.ok) return null;
+  const body = (await response.json()) as { data: Record<string, number> };
+  return body.data;
+}
+
 export async function getLibrary(
   list: LibraryList,
   query?: CatalogQuery,

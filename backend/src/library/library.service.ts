@@ -222,6 +222,22 @@ export class LibraryService {
     };
   }
 
+  async ownedCounts(userId: string, externalIds: number[]) {
+    const counts: Record<string, number> = {};
+    for (const id of externalIds) counts[String(id)] = 0;
+    if (externalIds.length === 0) return counts;
+    const rows = await this.entries
+      .find({
+        userId: new Types.ObjectId(userId),
+        list: 'owned',
+        productExternalId: { $in: externalIds },
+      })
+      .select('productExternalId quantity')
+      .lean();
+    for (const row of rows) counts[String(row.productExternalId)] = row.quantity;
+    return counts;
+  }
+
   async countsForCard(userId: string, externalId: number) {
     const entries = await this.entries
       .find({

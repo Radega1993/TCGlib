@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AddMissingButton } from "@/components/add-missing-button";
+import { OwnedCopies } from "@/components/owned-copies";
 import { Pagination } from "@/components/pagination";
 import { collectionPage, collectionView, getCollectionSet } from "@/lib/collection";
 import { productHref } from "@/lib/catalog-query";
@@ -171,6 +172,9 @@ function CardRow({
           {card.rarity ? <span>{rarityLabel(card.rarity)}</span> : null}
           {card.variantLabel ? <span>{card.variantLabel}</span> : null}
         </p>
+        <div className="mt-2">
+          <OwnedCopies externalId={card.externalId} owned={card.owned} returnTo={returnTo} size="compact" />
+        </div>
         <p className="mt-2 text-sm text-stone-800">{cardStatus(card, playset)}</p>
       </div>
     </li>

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { LibraryQuantity } from "@/components/library-quantity";
+import { OwnedCopies } from "@/components/owned-copies";
 import { productHref } from "@/lib/catalog-query";
 import { colorClass, formatCount, splitColors } from "@/lib/format";
 import { LibraryEntry, type LibraryList } from "@/lib/types";
@@ -13,6 +13,7 @@ export function LibraryList({
   copiesLabel,
   catalogHref = "/",
   productBase = "/products",
+  ownedById,
 }: {
   entries: LibraryEntry[];
   list: LibraryList;
@@ -21,6 +22,7 @@ export function LibraryList({
   copiesLabel?: (quantity: number) => string;
   catalogHref?: string;
   productBase?: string;
+  ownedById?: Record<string, number>;
 }) {
   if (entries.length === 0) {
     return (
@@ -112,17 +114,27 @@ export function LibraryList({
                 <div className="flex flex-col gap-1">
                   {list === "owned" ? (
                     <p className="text-sm font-medium text-stone-800">
-                      En biblioteca {formatCount(entry.quantity)}
                       {forTrade > 0
-                        ? ` · Reservadas ${formatCount(reserved)} · Intercambio ${formatCount(forTrade)}`
-                        : ""}
+                        ? `Reservadas ${formatCount(reserved)} · Intercambio ${formatCount(forTrade)}`
+                        : "En biblioteca"}
                     </p>
-                  ) : null}
-                  <LibraryQuantity
-                    externalId={entry.product.externalId}
-                    list={list}
-                    quantity={entry.quantity}
-                  />
+                  ) : (
+                    <p className="text-sm font-medium text-stone-800">
+                      Buscas {formatCount(entry.quantity)}
+                    </p>
+                  )}
+                  {list === "wanted" && !ownedById ? null : (
+                    <OwnedCopies
+                      externalId={entry.product.externalId}
+                      owned={
+                        list === "owned"
+                          ? entry.quantity
+                          : (ownedById?.[String(entry.product.externalId)] ?? 0)
+                      }
+                      returnTo={returnTo}
+                      label={list !== "owned"}
+                    />
+                  )}
                 </div>
               )}
             </div>

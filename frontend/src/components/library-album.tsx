@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { OwnedCopies } from "@/components/owned-copies";
 import { productHref } from "@/lib/catalog-query";
 import { formatCount } from "@/lib/format";
 import { LibraryEntry } from "@/lib/types";
@@ -8,10 +9,12 @@ export function LibraryAlbum({
   entries,
   returnTo,
   productBase = "/products",
+  editable = false,
 }: {
   entries: LibraryEntry[];
   returnTo: string;
   productBase?: string;
+  editable?: boolean;
 }) {
   return (
     <ul className="grid grid-cols-3 gap-2 lg:grid-cols-4">
@@ -20,7 +23,7 @@ export function LibraryAlbum({
         const copies = entry.quantity === 1 ? "1 copia" : `${formatCount(entry.quantity)} copias`;
         const trade = forTrade > 0 ? `, ${formatCount(forTrade)} en intercambio` : "";
         return (
-          <li key={entry.product.externalId}>
+          <li key={entry.product.externalId} className="flex flex-col gap-1">
             <Link
               href={productHref(entry.product.externalId, returnTo, productBase)}
               aria-label={`${entry.product.name}, ${copies}${trade}`}
@@ -41,15 +44,25 @@ export function LibraryAlbum({
                   </span>
                 )}
               </span>
-              <span className="absolute right-1 bottom-1 rounded-full bg-stone-950/85 px-1.5 py-0.5 text-xs font-semibold text-white tabular-nums">
-                {formatCount(entry.quantity)}
-              </span>
+              {editable ? null : (
+                <span className="absolute right-1 bottom-1 rounded-full bg-stone-950/85 px-1.5 py-0.5 text-xs font-semibold text-white tabular-nums">
+                  {formatCount(entry.quantity)}
+                </span>
+              )}
               {forTrade > 0 ? (
                 <span className="absolute top-1 left-1 rounded-full bg-white/90 px-1.5 py-0.5 text-[11px] font-medium text-stone-800 tabular-nums">
                   ↔ {formatCount(forTrade)}
                 </span>
               ) : null}
             </Link>
+            {editable ? (
+              <OwnedCopies
+                externalId={entry.product.externalId}
+                owned={entry.quantity}
+                returnTo={returnTo}
+                size="compact"
+              />
+            ) : null}
           </li>
         );
       })}

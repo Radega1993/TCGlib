@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CardLibraryActions } from "@/components/card-library-actions";
 import { ApiError, getProduct } from "@/lib/api";
+import { cardmarketUrl } from "@/lib/cardmarket";
 import { safeReturn } from "@/lib/catalog-query";
 import { getCardCounts, getCurrentUser } from "@/lib/session";
 import {
@@ -45,6 +46,7 @@ export async function ProductView({
     ([key]) => key !== "Description",
   );
   const tcgplayer = product.markets?.tcgplayer;
+  const cardmarket = cardmarketUrl(product);
   const riftbound = product.tcgSlug === "riftbound";
 
   return (
@@ -130,17 +132,30 @@ export async function ProductView({
         </div>
       </div>
 
-      {tcgplayer?.url ? (
+      {tcgplayer?.url || cardmarket ? (
         <p className="text-sm text-stone-700">
           Para consultar el precio, ir a{" "}
-          <a
-            href={tcgplayer.url}
-            target="_blank"
-            rel="noreferrer"
-            className="font-medium text-rose-800 underline-offset-4 hover:underline"
-          >
-            TCGplayer
-          </a>
+          {tcgplayer?.url ? (
+            <a
+              href={tcgplayer.url}
+              target="_blank"
+              rel="noreferrer"
+              className="font-medium text-rose-800 underline-offset-4 hover:underline"
+            >
+              TCGplayer
+            </a>
+          ) : null}
+          {tcgplayer?.url && cardmarket ? " o " : null}
+          {cardmarket ? (
+            <a
+              href={cardmarket}
+              target="_blank"
+              rel="noreferrer"
+              className="font-medium text-rose-800 underline-offset-4 hover:underline"
+            >
+              Cardmarket
+            </a>
+          ) : null}
           .
         </p>
       ) : null}

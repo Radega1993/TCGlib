@@ -1,6 +1,7 @@
 import { ApiError, getFacets, getProducts, getSets, getStats } from "@/lib/api";
 import { catalogHref, parseCatalogQuery, productHref } from "@/lib/catalog-query";
 import { formatCount } from "@/lib/format";
+import { getCurrentUser, getOwnedCounts } from "@/lib/session";
 import {
   CardSet,
   CatalogFacets,
@@ -39,6 +40,10 @@ export async function CatalogBrowser({
 
   const { products, sets, stats, facets } = loaded;
   const returnTo = catalogHref(query, query.page, base);
+  const user = await getCurrentUser();
+  const owned = user
+    ? await getOwnedCounts(products.data.map((product) => product.externalId))
+    : null;
   const riftbound = tcg === "riftbound";
   const productBase = riftbound ? "/riftbound/cartas" : "/products";
 
@@ -84,6 +89,8 @@ export async function CatalogBrowser({
               <ProductCard
                 product={product}
                 href={productHref(product.externalId, returnTo, productBase)}
+                owned={owned ? (owned[String(product.externalId)] ?? 0) : undefined}
+                returnTo={returnTo}
               />
             </li>
           ))}

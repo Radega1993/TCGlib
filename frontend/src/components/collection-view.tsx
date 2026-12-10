@@ -9,7 +9,7 @@ import { Pagination } from "@/components/pagination";
 import { activeFilterCount, libraryHref, parseCatalogQuery } from "@/lib/catalog-query";
 import { collectionLabel, formatCount } from "@/lib/format";
 import { gameProfile, GameSlug } from "@/lib/games";
-import { getCurrentUser, getLibrary } from "@/lib/session";
+import { getCurrentUser, getLibrary, getOwnedCounts } from "@/lib/session";
 import { LibraryList as LibraryName } from "@/lib/types";
 
 export async function CollectionView({
@@ -39,6 +39,10 @@ export async function CollectionView({
   }
   if (!library) redirect(`/entrar?return=${encodeURIComponent(returnTo)}`);
 
+  const ownedById =
+    list === "wanted"
+      ? await getOwnedCounts(library.data.map((entry) => entry.product.externalId))
+      : null;
   const summary = library.counts[list];
   const title = list === "owned" ? "Biblioteca" : "Deseados";
   const layout = list === "owned" ? await libraryLayout() : "list";
@@ -104,10 +108,16 @@ export async function CollectionView({
             returnTo={returnTo}
             catalogHref={profile.base || "/"}
             productBase={profile.productBase}
+            ownedById={ownedById ?? undefined}
           />
         )
       ) : layout === "album" ? (
-        <LibraryAlbum entries={library.data} returnTo={returnTo} productBase={profile.productBase} />
+        <LibraryAlbum
+          entries={library.data}
+          returnTo={returnTo}
+          productBase={profile.productBase}
+          editable
+        />
       ) : (
         <LibraryList
           entries={library.data}
@@ -115,6 +125,7 @@ export async function CollectionView({
           returnTo={returnTo}
           catalogHref={profile.base || "/"}
           productBase={profile.productBase}
+          ownedById={ownedById ?? undefined}
         />
       )}
       {library.total > library.limit ? (
