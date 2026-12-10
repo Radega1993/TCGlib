@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import { ApiError, getFacets, getProducts, getSets, getStats } from "@/lib/api";
 import { catalogHref, parseCatalogQuery, productHref } from "@/lib/catalog-query";
 import { formatCount } from "@/lib/format";
@@ -10,7 +11,9 @@ import {
   Paginated,
   Product,
 } from "@/lib/types";
+import { CatalogList } from "@/components/catalog-list";
 import { Filters } from "@/components/filters";
+import { LibraryLayout, LibraryViewToggle } from "@/components/library-view-toggle";
 import { Pagination } from "@/components/pagination";
 import { ProductCard } from "@/components/product-card";
 
@@ -44,6 +47,7 @@ export async function CatalogBrowser({
   const owned = user
     ? await getOwnedCounts(products.data.map((product) => product.externalId))
     : null;
+  const layout = await catalogLayout();
   const riftbound = tcg === "riftbound";
   const productBase = riftbound ? "/riftbound/cartas" : "/products";
 
@@ -74,14 +78,24 @@ export async function CatalogBrowser({
         editionSortLabel={riftbound ? "Colecciones" : "Ediciones"}
         colorSortLabel={riftbound ? "Dominios" : "Colores"}
       />
-      <p className="text-sm text-stone-700">
-        {formatCount(products.total)} {products.total === 1 ? "carta" : "cartas"}
-        {query.q ? ` para “${query.q}”` : ""}
-      </p>
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-sm text-stone-700">
+          {formatCount(products.total)} {products.total === 1 ? "carta" : "cartas"}
+          {query.q ? ` para “${query.q}”` : ""}
+        </p>
+        <LibraryViewToggle view={layout} scope="catalog" />
+      </div>
       {products.data.length === 0 ? (
         <p className="rounded-2xl bg-white px-4 py-10 text-center text-sm text-stone-600 ring-1 ring-stone-200">
           Ninguna carta coincide con estos filtros.
         </p>
+      ) : layout === "list" ? (
+        <CatalogList
+          products={products.data}
+          hrefFor={(product) => productHref(product.externalId, returnTo, productBase)}
+          owned={owned}
+          returnTo={returnTo}
+        />
       ) : (
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
           {products.data.map((product) => (
@@ -129,6 +143,11 @@ async function loadCatalog(query: CatalogQuery, tcg: string): Promise<
       error: error instanceof ApiError && error.status === 0 ? "offline" : "failed",
     };
   }
+}
+
+async function catalogLayout(): Promise<LibraryLayout> {
+  const jar = await cookies();
+  return jar.get("tcglib_catalog_view")?.value === "list" ? "list" : "album";
 }
 
 export function CatalogSkeleton() {

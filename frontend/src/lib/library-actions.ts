@@ -92,9 +92,14 @@ export async function resetShareLink() {
 }
 
 export async function setLibraryLayout(layout: "list" | "album") {
+  await setViewLayout("library", layout);
+}
+
+export async function setViewLayout(scope: "library" | "catalog", layout: "list" | "album") {
   if (layout !== "list" && layout !== "album") return;
+  if (scope !== "library" && scope !== "catalog") return;
   const jar = await cookies();
-  jar.set("tcglib_library_view", layout, {
+  jar.set(scope === "catalog" ? "tcglib_catalog_view" : "tcglib_library_view", layout, {
     path: "/",
     maxAge: 60 * 60 * 24 * 365,
     sameSite: "lax",

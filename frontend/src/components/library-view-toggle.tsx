@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
-import { setLibraryLayout } from "@/lib/library-actions";
+import { setViewLayout } from "@/lib/library-actions";
 
 export type LibraryLayout = "list" | "album";
 
@@ -11,20 +11,30 @@ const OPTIONS: { id: LibraryLayout; label: string }[] = [
   { id: "album", label: "Álbum" },
 ];
 
-export function LibraryViewToggle({ view }: { view: LibraryLayout }) {
+export function LibraryViewToggle({
+  view,
+  scope = "library",
+}: {
+  view: LibraryLayout;
+  scope?: "library" | "catalog";
+}) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
 
   function choose(next: LibraryLayout) {
     if (next === view || pending) return;
     startTransition(async () => {
-      await setLibraryLayout(next);
+      await setViewLayout(scope, next);
       router.refresh();
     });
   }
 
   return (
-    <div className="flex shrink-0 rounded-xl bg-white p-1 ring-1 ring-stone-200" role="group" aria-label="Vista de la biblioteca">
+    <div
+      className="flex shrink-0 rounded-xl bg-white p-1 ring-1 ring-stone-200"
+      role="group"
+      aria-label={scope === "catalog" ? "Vista del catálogo" : "Vista de la biblioteca"}
+    >
       {OPTIONS.map((option) => {
         const selected = option.id === view;
         return (
